@@ -12,3 +12,41 @@ body{background:radial-gradient(circle at 85% 0%,#eeedff 0,transparent 28%),#f4f
 .main{max-width:1660px}.stat-card,.panel,.project-card,.member-card{border:1px solid #e9eaf3;border-radius:15px;box-shadow:0 7px 24px #28305b08;transition:transform .2s,box-shadow .2s}.stat-card:hover,.project-card:hover,.member-card:hover{transform:translateY(-2px);box-shadow:0 13px 30px #28305b12}.stat-number{color:#242947}.primary-btn{background:linear-gradient(100deg,#6759df,#8875ed);box-shadow:0 6px 15px #7164e82b}.primary-btn:hover{background:linear-gradient(100deg,#594bcf,#7966df)}
 .search-input,select,.field input,.field textarea,.field select{border-color:#e5e7f0;border-radius:10px}.project-card,.member-card{background:linear-gradient(160deg,#fff,#fcfcff)}.kanban-column{background:#eff0f8;border:1px solid #e7e8f1}.task-card{border-radius:11px;box-shadow:0 3px 10px #24294708}.modal{border-radius:18px;box-shadow:0 24px 90px #17172b44}.modal-backdrop{backdrop-filter:blur(5px)}.toast{border:1px solid #ffffff18;box-shadow:0 10px 30px #17172b30}
 @media(max-width:760px){.sidebar{background:#171d39}.main{padding-top:20px}.stat-card{border-radius:12px}.logout-btn{font-size:9px;padding:6px}}
+/* Punyashree - Frontend UI Enhancement */
+
+.project-card,
+.member-card,
+.stat-card {
+    transition: all 0.3s ease;
+}
+
+.project-card:hover,
+.member-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+button,
+.logout-btn {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover,
+.logout-btn:hover {
+    opacity: 0.85;
+}
+
+.search-input:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: 2px solid #7164e8;
+    outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #7164e8;
+    outline-offset: 3px;
+}
