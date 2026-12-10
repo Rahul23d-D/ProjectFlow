@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Welcome to ProjectFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-story"><div class="brand auth-brand"><div class="brand-mark">P</div><span>project<span class="brand-light">flow</span></span></div>
+      <div class="story-copy"><span class="eyebrow">ONE WORKSPACE. ONE TEAM.</span><h1>Make great work<br><span>flow together.</span></h1><p>Bring your projects, tasks and people into one calm, focused workspace.</p>
+      <div class="story-points"><div><b>01</b><span>Plan projects with clarity</span></div><div><b>02</b><span>Keep every task moving</span></div><div><b>03</b><span>Celebrate team progress</span></div></div></div>
+      <div class="story-footer">PROJECTFLOW · TEAM WORKSPACE</div>
+    </section>
+    <section class="auth-panel"><div class="auth-card">
+      <div class="auth-tabs"><button class="auth-tab active" data-mode="login" type="button">Sign in</button><button class="auth-tab" data-mode="register" type="button">Create account</button></div>
+      <div class="auth-heading"><h2 id="auth-title">Welcome back</h2><p id="auth-subtitle">Sign in to continue to your workspace.</p></div>
+      <form id="auth-form"><div class="auth-field" id="name-wrap" hidden><label for="name">Full name</label><input id="name" name="name" autocomplete="name" placeholder="Your name"></div>
+        <div class="auth-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+        <div class="auth-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required></div>
+        <div class="auth-field" id="invite-wrap" hidden><label for="invite-code">Team invite code</label><input id="invite-code" name="invite_code" autocomplete="off" placeholder="Ask your project admin"></div>
+        <p class="auth-error" id="auth-error" role="alert"></p><button class="auth-submit" id="auth-submit" type="submit">Sign in <span>→</span></button>
+      </form><p class="auth-note" id="auth-note">New to ProjectFlow? Create an account to start your team workspace.</p>
+    </div><div class="auth-bottom">Secure sign-in · ProjectFlow</div></section>
+  </main><script src="{{ url_for('static', filename='auth.js') }}"></script>
+</body></html>

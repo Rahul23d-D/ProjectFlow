@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+
+  <title>ProjectFlow — Project Management</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <span>project<span class="brand-light">flow</span></span>
+      </div>
+
+      <div class="workspace-label">WORKSPACE</div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">▦</span> Overview
+        </button>
+
+        <button class="nav-item" data-view="projects">
+          <span class="nav-icon">▣</span> Projects
+        </button>
+
+        <button class="nav-item" data-view="tasks">
+          <span class="nav-icon">☷</span> Tasks
+        </button>
+
+        <button class="nav-item" data-view="team">
+          <span class="nav-icon">♧</span> Team
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="help-card">
+          <div class="help-icon">✦</div>
+          <strong>Stay on track</strong>
+          <p>Keep your team aligned and your projects moving.</p>
+        </div>
+
+        <div class="profile">
+          <div class="avatar avatar-purple">
+            {{ current_user.name[:2]|upper }}
+          </div>
+
+          <div>
+            <strong>{{ current_user.name }}</strong>
+            <small>{{ current_user.email }}</small>
+          </div>
+
+          <button class="logout-btn" id="logout-btn" type="button">
+            Log out
+          </button>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- TOP HEADER -->
+      <header class="topbar">
+
+        <div>
+          <div class="breadcrumb">
+            Workspace <span>/</span>
+            <b id="crumb">Overview</b>
+          </div>
+
+          <!-- Dynamic logged-in username -->
+          <h1
+            id="page-title"
+            data-user-name="{{ current_user.name|e }}"
+          >
+            Good morning, {{ current_user.name }}
+            <span class="wave">✦</span>
+          </h1>
+
+          <p class="subtitle" id="page-subtitle">
+            Here's what's happening with your projects today.
+          </p>
+        </div>
+
+        <div class="top-actions">
+          <div class="today-pill">
+            ◷ <span id="today"></span>
+          </div>
+
+          <button class="primary-btn" id="quick-add">
+            ＋ New project
+          </button>
+        </div>
+
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="view active" id="dashboard-view">
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Total projects</span>
+              <span class="stat-icon purple">▣</span>
+            </div>
+            <div class="stat-number" id="stat-projects">0</div>
+            <div class="stat-foot">
+              <span class="dot green-dot"></span>
+              <span id="stat-active">0</span> active projects
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Total tasks</span>
+              <span class="stat-icon blue">☷</span>
+            </div>
+            <div class="stat-number" id="stat-tasks">0</div>
+            <div class="stat-foot">Across all your projects</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Completed tasks</span>
+              <span class="stat-icon green">✓</span>
+            </div>
+            <div class="stat-number" id="stat-completed">0</div>
+            <div class="stat-foot">
+              <span class="positive" id="stat-progress">0%</span>
+              overall completion
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Overdue tasks</span>
+              <span class="stat-icon orange">!</span>
+            </div>
+            <div class="stat-number" id="stat-overdue">0</div>
+            <div class="stat-foot">Needs your attention</div>
+          </article>
+
+        </div>
+
+        <!-- PROJECT AND TASK OVERVIEW -->
+        <div class="content-grid">
+
+          <section class="panel projects-panel">
+
+            <div class="panel-heading">
+              <div>
+                <h2>Projects</h2>
+                <p>Your team's active work</p>
+              </div>
+
+              <button class="text-btn" data-go="projects">
+                View all ↗
+              </button>
+            </div>
+
+            <div id="dashboard-projects" class="project-list"></div>
+
+          </section>
+
+          <section class="panel progress-panel">
+
+            <div class="panel-heading">
+              <div>
+                <h2>Task overview</h2>
+                <p>Work status across your team</p>
+              </div>
+
+              <span class="tiny-label">ALL TASKS</span>
+            </div>
+
+            <div class="donut-wrap">
+              <div class="donut" id="donut">
+                <div>
+                  <strong id="donut-value">0%</strong>
+                  <small>completed</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="legend">
+              <div>
+                <span class="legend-dot todo"></span>
+                To do
+                <b id="legend-todo">0</b>
+              </div>
+
+              <div>
+                <span class="legend-dot doing"></span>
+                In progress
+                <b id="legend-doing">0</b>
+              </div>
+
+              <div>
+                <span class="legend-dot done"></span>
+                Done
+                <b id="legend-done">0</b>
+              </div>
+            </div>
+
+          </section>
+
+        </div>
+
+        <!-- RECENT TASKS -->
+        <section class="panel task-panel">
+
+          <div class="panel-heading">
+            <div>
+              <h2>Recent tasks</h2>
+              <p>Latest tasks from all projects</p>
+            </div>
+
+            <button class="text-btn" data-go="tasks">
+              Manage tasks ↗
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>TASK</th>
+                  <th>PROJECT</th>
+                  <th>ASSIGNEE</th>
+                  <th>PRIORITY</th>
+                  <th>DUE DATE</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+
+              <tbody id="recent-tasks"></tbody>
+            </table>
+          </div>
+
+        </section>
+
+      </section>
+
+      <!-- PROJECTS PAGE -->
+      <section class="view" id="projects-view">
+
+        <div class="section-toolbar">
+          <div>
+            <h2>All projects</h2>
+            <p>Plan, organize and track your team's projects.</p>
+          </div>
+
+          <button class="primary-btn" id="add-project">
+            ＋ Create project
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <input
+            id="project-search"
+            class="search-input"
+            placeholder="⌕ Search projects..."
+          >
+
+          <select id="project-filter">
+            <option value="All">All statuses</option>
+            <option>Active</option>
+            <option>On Hold</option>
+            <option>Completed</option>
+          </select>
+        </div>
+
+        <div class="project-grid" id="all-projects"></div>
+
+      </section>
+
+      <!-- TASKS PAGE -->
+      <section class="view" id="tasks-view">
+
+        <div class="section-toolbar">
+          <div>
+            <h2>Task board</h2>
+            <p>Keep every task moving in the right direction.</p>
+          </div>
+
+          <button class="primary-btn" id="add-task">
+            ＋ Add task
+          </button>
+        </div>
+
+        <div class="filter-row">
+
+          <input
+            id="task-search"
+            class="search-input"
+            placeholder="⌕ Search tasks..."
+          >
+
+          <select id="task-project-filter">
+            <option value="All">All projects</option>
+          </select>
+
+          <select id="task-status-filter">
+            <option value="All">All statuses</option>
+            <option>To Do</option>
+            <option>In Progress</option>
+            <option>Done</option>
+          </select>
+
+        </div>
+
+        <div class="kanban" id="kanban"></div>
+
+      </section>
+
+      <!-- TEAM PAGE -->
+      <section class="view" id="team-view">
+
+        <div class="section-toolbar">
+          <div>
+            <h2>Your team</h2>
+            <p>People collaborating across your workspace.</p>
+          </div>
+
+          <button class="primary-btn" id="add-member">
+            ＋ Add member
+          </button>
+        </div>
+
+        <div class="team-grid" id="team-grid"></div>
+
+      </section>
+
+      <footer>
+        ProjectFlow <span>·</span> Built for better teamwork
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop">
+
+    <div class="modal">
+
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">PROJECTFLOW WORKSPACE</span>
+          <h2 id="modal-title">Create project</h2>
+        </div>
+
+        <button class="close-btn" id="modal-close">×</button>
+      </div>
+
+      <form id="modal-form">
+
+        <div id="modal-fields"></div>
+
+        <div class="form-error" id="form-error"></div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary-btn"
+            id="cancel-modal"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="primary-btn"
+            id="save-modal"
+          >
+            Save
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- JAVASCRIPT -->
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>
