@@ -697,3 +697,79 @@ if (logoutButton) {
     }
   });
 }
+function exportTasksToCSV() {
+
+    const tasks = document.querySelectorAll(
+        "[data-task-row]"
+    );
+
+    if (tasks.length === 0) {
+        alert("No tasks available to export!");
+        return;
+    }
+
+    let csv = "Task Name,Status,Priority,Due Date\n";
+
+    tasks.forEach(task => {
+
+        const title = task.querySelector(
+            "[data-task-title]"
+        )?.textContent.trim() || "";
+
+        const status = task.querySelector(
+            "[data-task-status]"
+        )?.textContent.trim() || "";
+
+        const priority = task.querySelector(
+            "[data-task-priority]"
+        )?.textContent.trim() || "";
+
+        const dueDate = task.querySelector(
+            "[data-task-due]"
+        )?.textContent.trim() || "";
+
+        // Escape commas, quotes and newlines
+        const values = [title, status, priority, dueDate];
+
+        const row = values.map(value =>
+            '"' + value.replace(/"/g, '""') + '"'
+        ).join(",");
+
+        csv += row + "\n";
+    });
+
+    // Create downloadable CSV file
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "projectflow_tasks.csv";
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    alert("Tasks exported successfully!");
+}
+
+// Connect button to JavaScript function
+document.addEventListener("DOMContentLoaded", function() {
+
+    const exportButton = document.getElementById(
+        "exportTasksBtn"
+    );
+
+    if (exportButton) {
+        exportButton.addEventListener(
+            "click",
+            exportTasksToCSV
+        );
+    }
+
+});
