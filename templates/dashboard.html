@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">YOUR WORKSPACE</div><h1>{{ app_greeting }}, {{ current_user.first_name }}<span class="heading-spark">✦</span></h1><p>Here’s what’s happening across your projects today.</p></div>
+  <a class="button button-primary" href="{{ url_for('projects') }}">＋ New project</a>
+</div>
+<div class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span class="stat-label">Total projects</span><span class="stat-icon purple">▦</span></div><div class="stat-value">{{ projects|length }}</div><div class="stat-foot">Across your workspace</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-label">Active projects</span><span class="stat-icon blue">◷</span></div><div class="stat-value">{{ active_projects }}</div><div class="stat-foot">Currently in progress</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-label">Tasks completed</span><span class="stat-icon green">✓</span></div><div class="stat-value">{{ completed }}<small> / {{ total_tasks }}</small></div><div class="stat-foot">{{ progress }}% overall completion</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-label">Overdue tasks</span><span class="stat-icon orange">!</span></div><div class="stat-value">{{ overdue }}</div><div class="stat-foot">Need your attention</div></article>
+</div>
+<div class="content-grid">
+  <section class="panel project-panel">
+    <div class="panel-heading"><div><h2>Projects</h2><p>Your team’s active work at a glance</p></div><a class="text-link" href="{{ url_for('projects') }}">View all ↗</a></div>
+    {% if projects %}
+      <div class="project-list">
+      {% for project in projects[:4] %}
+        {% set done = project.tasks|selectattr('status','equalto','Done')|list|length %}
+        {% set total = project.tasks|length %}
+        <article class="project-row">
+          <div class="project-symbol">{{ project.name[:1]|upper }}</div>
+          <div class="project-info"><div class="project-title-row"><strong>{{ project.name }}</strong><span class="pill {{ project.status|lower|replace(' ','-') }}">{{ project.status }}</span></div><p>{{ project.description or 'No description added yet.' }}</p><div class="progress-track"><span style="width: {{ (done / total * 100) if total else 0 }}%"></span></div><small>{{ done }} of {{ total }} tasks completed</small></div>
+          <div class="project-deadline">{% if project.deadline %}<span>Due</span><strong>{{ project.deadline.strftime('%d %b') }}</strong>{% else %}<span>No deadline</span>{% endif %}</div>
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><div class="empty-icon">▦</div><h3>Your first project starts here</h3><p>Create a project to organise tasks, deadlines and progress in one place.</p><a class="button button-secondary" href="{{ url_for('projects') }}">Create a project</a></div>
+    {% endif %}
+  </section>
+  <section class="panel progress-panel">
+    <div class="panel-heading"><div><h2>Team progress</h2><p>Workspace completion</p></div><span class="mini-badge">LIVE</span></div>
+    <div class="progress-ring" style="--progress: {{ progress }}%"><div><strong>{{ progress }}%</strong><span>completed</span></div></div>
+    <div class="progress-legend"><div><span><i class="legend-dot done"></i>Completed</span><strong>{{ completed }}</strong></div><div><span><i class="legend-dot pending"></i>Remaining</span><strong>{{ pending }}</strong></div></div>
+    <a class="button button-secondary full-button" href="{{ url_for('tasks') }}">Explore tasks <span>→</span></a>
+  </section>
+</div>
+<section class="panel task-panel">
+  <div class="panel-heading"><div><h2>Recent tasks</h2><p>Keep an eye on the next things to move forward</p></div><a class="text-link" href="{{ url_for('tasks') }}">All tasks ↗</a></div>
+  {% if tasks %}
+  <div class="table-wrap"><table><thead><tr><th>Task</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+  {% for task in tasks %}
+  <tr><td><strong>{{ task.title }}</strong>{% if task.deadline %}<small>{{ task.deadline.strftime('%d %b %Y') }}</small>{% endif %}</td><td>{{ task.project.name }}</td><td>{{ task.assignee.first_name if task.assignee else 'Unassigned' }}</td><td><span class="priority {{ task.priority|lower }}">{{ task.priority }}</span></td><td><span class="pill {{ task.status|lower|replace(' ','-') }}">{{ task.status }}</span></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-inline">No tasks yet. Add your first task to get moving.</div>{% endif %}
+</section>
+{% endblock %}
